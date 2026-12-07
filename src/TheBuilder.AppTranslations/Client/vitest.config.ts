@@ -7,7 +7,6 @@ export default defineConfig({
   test: {
     projects: [
       {
-        plugins: [react()],
         test: {
           name: "node",
           environment: "node",
@@ -15,7 +14,6 @@ export default defineConfig({
         },
       },
       {
-        plugins: [react()],
         // Everything that calls a React hook has to be pre-bundled together, or Vite optimises the
         // table and the virtualizer into their own bundles with their own copy of React and every
         // hook they call reads from a null dispatcher. This surfaces as "Cannot read properties of
