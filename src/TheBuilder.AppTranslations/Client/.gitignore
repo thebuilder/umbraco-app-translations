@@ -4,3 +4,5 @@ node_modules/
 # Vitest writes these on every run: attachments from annotated tests, keyed by content hash.
 # The visual baselines the tests actually assert against live in src/**/__screenshots__.
 .vitest-attachments/
+# Failure screenshots from browser tests, and what vitest doctor leaves behind.
+.vitest/

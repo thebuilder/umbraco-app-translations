@@ -34,13 +34,13 @@
     "@types/react-dom": "^19.3.0",
     "@umbraco-cms/backoffice": "17.8.1",
     "@vitejs/plugin-react": "^6.2.1",
-    "@vitest/browser": "^5.1.0",
-    "@vitest/browser-playwright": "^5.1.0",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
     "playwright": "^1.65.0",
     "typescript": "^6.0.3",
     "ultracite": "8.0.1",
     "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.13.1"
 }
