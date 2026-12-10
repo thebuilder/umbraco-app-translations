@@ -15,7 +15,10 @@
     <SampleUmbracoAIVersion Condition="'$(SampleUmbracoAIVersion)' == ''">17.7.0</SampleUmbracoAIVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
+    <!-- Umbraco.AI 19 builds against Microsoft.Extensions.AI 11.1, so the .NET 11 build references at least that,
+         or the Umbraco.AI adapter fails to compile (CS1705). -->
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" Condition="'$(TargetFramework)' != 'net11.0'" />
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
     <PackageVersion Include="MailKit" Version="4.18.2" />
