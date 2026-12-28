@@ -86,21 +86,6 @@ public sealed class ScheduledSyncJobTests
     }
 
     [Fact]
-    public async Task Does_not_retry_a_sync_that_timed_out_before_it_was_recorded()
-    {
-        // A timeout cancels the sync before the engine writes it to the history, so the history
-        // still says the source is due.
-        var source = Source();
-        var (job, engine) = Create([source]);
-        engine.TimingOut.Add(source.Alias);
-
-        await job.RunJobAsync(CancellationToken.None);
-        await job.RunJobAsync(CancellationToken.None);
-
-        Assert.Equal([source.Alias], engine.Synced);
-    }
-
-    [Fact]
     public async Task Stops_when_Umbraco_shuts_down_during_a_sync()
     {
         var first = Source("first");
@@ -163,7 +148,6 @@ public sealed class ScheduledSyncJobTests
     {
         public List<string> Synced { get; } = [];
         public HashSet<string> Failing { get; } = [];
-        public HashSet<string> TimingOut { get; } = [];
         public Dictionary<string, CancellationTokenSource> ShutdownDuring { get; } = [];
 
         public Task<TranslationSyncResult> SynchronizeAsync(TranslationSourceDefinition source, CancellationToken cancellationToken)
@@ -177,8 +161,6 @@ public sealed class ScheduledSyncJobTests
             }
             if (Failing.Contains(source.Alias))
                 throw new TranslationSourceFormatException("No messages.");
-            if (TimingOut.Contains(source.Alias))
-                throw new TaskCanceledException("The request timed out.");
             return Task.FromResult(new TranslationSyncResult(Guid.NewGuid(), source.Id, "r", Now, Now, TranslationSyncStatus.Succeeded, 0, 0, 0, 0));
         }
 

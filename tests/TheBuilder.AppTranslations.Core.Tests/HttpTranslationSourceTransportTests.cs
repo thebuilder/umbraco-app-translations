@@ -260,6 +260,16 @@ public sealed class HttpTranslationSourceTransportTests
         Assert.Equal("acme", handler.Headers["X-Tenant"]);
     }
 
+    [Fact]
+    public async Task Gives_up_when_the_caller_does_without_calling_it_a_timeout()
+    {
+        var transport = new HttpTranslationSourceTransport(new HttpClient(new HangingHandler()), new ConfigurationBuilder().Build());
+        using var caller = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            transport.FetchAsync(Source(), new TranslationFetchContext("en"), caller.Token));
+    }
+
     private static HttpTranslationSourceTransport CreateTransport(HttpResponseMessage response) =>
         new(new HttpClient(new RecordingHandler(response)), new ConfigurationBuilder().Build());
 
