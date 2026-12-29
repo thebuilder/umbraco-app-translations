@@ -21,26 +21,11 @@ internal sealed class NestedJsonParser(IMessageFormatValidator validator) : ITra
         else
             FlattenFirstSegments(document.RootElement, messages);
 
-        var identities = new HashSet<string>(StringComparer.Ordinal);
+        var builder = new SourceMessageBuilder(validator, payload.Locale, options.MessageFormat);
         foreach (var message in messages)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var identity = $"{message.Namespace}\0{message.Key}";
-            if (!identities.Add(identity))
-                throw new TranslationSourceFormatException($"Duplicate flattened key '{message.Namespace}.{message.Key}'.");
-
-            var validation = validator.Validate(message.Value, options.MessageFormat);
-            if (!validation.IsValid)
-                throw new TranslationSourceFormatException($"Invalid {FormatName(options.MessageFormat)} message '{message.Namespace}.{message.Key}': {validation.Error}");
-
-            yield return new TranslationSourceMessage(
-                message.Namespace,
-                message.Key,
-                payload.Locale,
-                message.Value,
-                options.MessageFormat,
-                validation.Arguments,
-                TranslationMessageFingerprint.Compute(message.Value, options.MessageFormat, validation.Arguments));
+            yield return builder.Build(message.Namespace, message.Key, message.Value);
         }
     }
 
@@ -76,14 +61,6 @@ internal sealed class NestedJsonParser(IMessageFormatValidator validator) : ITra
             }
         }
     }
-
-    private static string FormatName(MessageFormat format) => format switch
-    {
-        MessageFormat.Icu => "ICU",
-        MessageFormat.I18NextV4 => "i18next v4",
-        MessageFormat.PlainText => "plain-text",
-        _ => format.ToString(),
-    };
 }
 
 public sealed class TranslationSourceFormatException(string message) : Exception(message);

@@ -43,7 +43,7 @@ public sealed class SourcesController(
     public async Task<ActionResult<SourceResponse>> CreateSource(SourceRequest request, CancellationToken cancellationToken)
     {
         var source = request.ToDefinition(Guid.NewGuid());
-        var error = TranslationSourceValidator.Validate(source);
+        var error = TranslationSourceValidator.Validate(source) ?? await DescribeAliasInUseAsync(source, cancellationToken);
         if (error is not null) return BadRequest(error);
         await store.SaveSourceAsync(source, cancellationToken);
         return CreatedAtAction(nameof(GetSource), new { id = source.Id }, Respond(source));
@@ -64,7 +64,7 @@ public sealed class SourcesController(
             LastSuccessfulRevision = existing.LastSuccessfulRevision,
             LastSuccessfulSync = existing.LastSuccessfulSync,
         };
-        var error = TranslationSourceValidator.Validate(updated);
+        var error = TranslationSourceValidator.Validate(updated) ?? await DescribeAliasInUseAsync(updated, cancellationToken);
         if (error is not null) return BadRequest(error);
         try
         {
@@ -156,6 +156,11 @@ public sealed class SourcesController(
     [HttpGet("sources/{id:guid}/syncs")]
     public async Task<IReadOnlyList<TranslationSyncResult>> ListSourceSyncs(Guid id, CancellationToken cancellationToken) =>
         await store.GetSyncHistoryAsync(id, cancellationToken);
+
+    private async Task<string?> DescribeAliasInUseAsync(TranslationSourceDefinition source, CancellationToken cancellationToken) =>
+        await store.GetSourceByAliasAsync(source.Alias, cancellationToken) is { } other && other.Id != source.Id
+            ? $"The alias '{source.Alias}' is already used by the source '{other.DisplayName}'."
+            : null;
 
     private SourceResponse Respond(TranslationSourceDefinition source, TranslationSourceStatus? status = null) =>
         SourceResponse.From(source, status) with

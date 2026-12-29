@@ -52,6 +52,16 @@ public sealed class MessageViewRowTests
     }
 
     [Fact]
+    public void Serves_the_shipped_text_of_a_message_without_an_override()
+    {
+        using var database = Seeded(withOverride: false);
+
+        var rows = database.Fetch<MessageViewRow>(TranslationSql.OutputMessages("da", ["website"]));
+
+        Assert.Equal("Der opstod en fejl", Assert.Single(rows).DefaultValue);
+    }
+
+    [Fact]
     public void Marks_an_override_written_against_older_text_as_needing_review()
     {
         using var database = Seeded(withOverride: true, checksumAtEdit: "older");
