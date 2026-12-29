@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Microsoft.Extensions.Configuration;
 using TheBuilder.AppTranslations.Core.Messages;
 using TheBuilder.AppTranslations.Core.Persistence;
 using TheBuilder.AppTranslations.Core.Sources;
@@ -107,6 +108,27 @@ public sealed class TranslationSyncEngineTests
         Assert.False(result.Success);
         Assert.Equal(["en"], result.Locales);
         Assert.Contains(result.Warnings, warning => warning.Contains("'da'") && warning.Contains("nothing here"));
+    }
+
+    // A timeout is a cancellation underneath, and a cancellation is deliberately not recorded.
+    [Fact]
+    public async Task An_endpoint_that_never_answers_is_reported_and_recorded_as_a_failure()
+    {
+        var source = Source(["en"]);
+        source = source with { Transport = source.Transport with { TimeoutSeconds = 1 } };
+        var transport = new HttpTranslationSourceTransport(new HttpClient(new HangingHandler()), new ConfigurationBuilder().Build());
+        var store = new RecordingStore();
+        var engine = new TranslationSyncEngine(
+            transport, new NestedJsonParser(new MessageFormatValidator()), store, TimeProvider.System);
+
+        var test = await engine.TestAsync(source, CancellationToken.None);
+        await Assert.ThrowsAsync<TranslationSourceFetchException>(() => engine.SynchronizeAsync(source, CancellationToken.None));
+
+        Assert.False(test.Success);
+        Assert.Contains("https://example.test/en.json did not answer within 1 seconds", Assert.Single(test.Warnings));
+        var failure = Assert.Single(store.Failures);
+        Assert.Equal(TranslationSyncStatus.Failed, failure.Status);
+        Assert.Contains("did not answer", failure.Error);
     }
 
     [Fact]

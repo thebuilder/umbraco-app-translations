@@ -17,6 +17,24 @@ internal sealed class HttpTranslationSourceTransport(HttpClient httpClient, ICon
     {
         TranslationSourceValidator.EnsureValid(source);
         var endpoint = LocaleEndpointTemplate.Expand(source.Transport.EndpointTemplate, context.Locale);
+        try
+        {
+            return await FetchAsync(source, context, endpoint, cancellationToken);
+        }
+        // A timeout arrives as a cancellation, which every caller reads as somebody giving up. The
+        // caller's token tells the two apart: when it is not cancelled, the endpoint was too slow.
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TranslationSourceTimeoutException(endpoint, source.Transport.TimeoutSeconds, exception);
+        }
+    }
+
+    private async Task<TranslationSourcePayload> FetchAsync(
+        TranslationSourceDefinition source,
+        TranslationFetchContext context,
+        string endpoint,
+        CancellationToken cancellationToken)
+    {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(source.Transport.TimeoutSeconds));
         using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
@@ -113,6 +131,13 @@ internal sealed class HttpTranslationSourceTransport(HttpClient httpClient, ICon
 public sealed class TranslationSourceNotModifiedException : Exception;
 internal sealed class TranslationSourceTooLargeException(int maximumBytes)
     : Exception($"The translation source exceeded the {maximumBytes} byte limit.");
+
+/// <summary>The endpoint did not answer in full within the source's request timeout.</summary>
+internal sealed class TranslationSourceTimeoutException(string endpoint, int timeoutSeconds, Exception inner)
+    : Exception(
+        $"{endpoint} did not answer within {timeoutSeconds} seconds. Check that the address is reachable from this " +
+        "server, or raise the source's request timeout.",
+        inner);
 
 /// <summary>
 /// The endpoint answered, but not with a translation file.

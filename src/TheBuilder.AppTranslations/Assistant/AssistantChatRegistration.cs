@@ -30,7 +30,7 @@ internal static class AssistantChatRegistration
     /// The first major the assistant has not been tested against. Each Umbraco.AI major follows an
     /// Umbraco major, so this moves with the package's own Umbraco range.
     /// </summary>
-    internal const int FirstUntestedMajor = 19;
+    internal const int FirstUntestedMajor = 20;
 
     public static void AddAssistantChat(this IServiceCollection services)
     {

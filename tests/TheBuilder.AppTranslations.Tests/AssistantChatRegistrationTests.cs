@@ -13,9 +13,10 @@ public sealed class AssistantChatRegistrationTests
     [InlineData("17.5.0.0", true)]
     [InlineData("17.7.1.0", true)]
     [InlineData("18.3.0.0", true)]
+    [InlineData("19.0.0.0", true)]
     [InlineData("1.14.0.0", false)]
     [InlineData("17.4.0.0", false)]
-    [InlineData("19.0.0.0", false)]
+    [InlineData("20.0.0.0", false)]
     public void Only_tested_Umbraco_AI_versions_are_used(string version, bool supported) =>
         Assert.Equal(supported, AssistantChatRegistration.SupportedVersion(Version.Parse(version)));
 
