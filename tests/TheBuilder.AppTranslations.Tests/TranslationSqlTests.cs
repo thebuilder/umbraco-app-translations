@@ -31,11 +31,10 @@ public sealed class TranslationSqlTests
     }
 
     [Fact]
-    public void Output_snapshot_includes_overridden_and_inherited_messages_but_excludes_missing_messages()
+    public void Output_snapshot_excludes_missing_messages()
     {
         var sql = TranslationSql.OutputMessages("da", ["website"]);
 
-        Assert.DoesNotContain("o.MessageId IS NOT NULL", sql.SQL, StringComparison.Ordinal);
         Assert.Contains("m.State <>", sql.SQL, StringComparison.Ordinal);
         Assert.Contains(sql.Arguments, argument => Equals(argument, "Missing"));
     }

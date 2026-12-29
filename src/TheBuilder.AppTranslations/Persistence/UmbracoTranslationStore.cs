@@ -346,7 +346,7 @@ internal sealed class UmbracoTranslationStore(
         var result = new TranslationSyncResult(
             Guid.NewGuid(), source.Id, revision, startedAt, now,
             TranslationSyncStatus.Succeeded, added, changed, missing, 0);
-        scope.Database.Insert(TranslationRowMapper.ToRow(result));
+        TranslationSynchronizationHistory.Insert(scope.Database, TranslationRowMapper.ToRow(result));
         scope.Complete();
         return result;
     }

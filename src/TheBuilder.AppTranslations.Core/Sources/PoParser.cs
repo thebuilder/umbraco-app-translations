@@ -29,7 +29,7 @@ internal sealed class PoParser(IMessageFormatValidator validator) : ITranslation
         TranslationParserOptions options,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var identities = new HashSet<string>(StringComparer.Ordinal);
+        var builder = new SourceMessageBuilder(validator, payload.Locale, options.MessageFormat);
 
         foreach (var entry in await ReadEntriesAsync(payload.Content, cancellationToken))
         {
@@ -45,23 +45,7 @@ internal sealed class PoParser(IMessageFormatValidator validator) : ITranslation
             if (entry.Id.Length == 0 || entry.Value.Length == 0 || entry.Fuzzy) continue;
 
             var (messageNamespace, key) = Split(entry.Key, options);
-            var identity = $"{messageNamespace}\0{key}";
-            if (!identities.Add(identity))
-                throw new TranslationSourceFormatException($"Duplicate key '{messageNamespace}.{key}'.");
-
-            var validation = validator.Validate(entry.Value, options.MessageFormat);
-            if (!validation.IsValid)
-                throw new TranslationSourceFormatException(
-                    $"Invalid {FormatName(options.MessageFormat)} message '{messageNamespace}.{key}': {validation.Error}");
-
-            yield return new TranslationSourceMessage(
-                messageNamespace,
-                key,
-                payload.Locale,
-                entry.Value,
-                options.MessageFormat,
-                validation.Arguments,
-                TranslationMessageFingerprint.Compute(entry.Value, options.MessageFormat, validation.Arguments));
+            yield return builder.Build(messageNamespace, key, entry.Value);
         }
     }
 
@@ -246,14 +230,6 @@ internal sealed class PoParser(IMessageFormatValidator validator) : ITranslation
     /// <summary>Enough of the offending line to find it, and not enough to fill a notification.</summary>
     private static string Excerpt(string line) =>
         line.Length <= 60 ? line : $"{line[..59]}…";
-
-    private static string FormatName(MessageFormat format) => format switch
-    {
-        MessageFormat.Icu => "ICU",
-        MessageFormat.I18NextV4 => "i18next v4",
-        MessageFormat.PlainText => "plain-text",
-        _ => format.ToString(),
-    };
 
     private sealed record PoEntry(string Id, string Context, string Value, bool Fuzzy)
     {

@@ -54,18 +54,24 @@ public sealed class MessagesController(
         OverrideRequest request,
         CancellationToken cancellationToken)
     {
+        // Checked before the row is created: a rejected value must not leave an empty translation behind.
+        var identity = request.ToIdentity();
+        var shape = (await editor.FindMessageAsync(identity, cancellationToken))?.Message
+            ?? await editor.FindKeyShapeAsync(identity, cancellationToken);
+        if (shape is null)
+            return NotFound($"Translation key '{identity.Namespace}.{identity.Key}' was not found for source '{identity.SourceId}'.");
+        if (MessageOverrideValidation.Describe(request.Value, shape, validator) is { } error)
+            return BadRequest(error);
+
         TranslationMessageView message;
         try
         {
-            message = await editor.EnsureMessageAsync(request.ToIdentity(), cancellationToken);
+            message = await editor.EnsureMessageAsync(identity, cancellationToken);
         }
         catch (KeyNotFoundException exception)
         {
             return NotFound(exception.Message);
         }
-
-        if (MessageOverrideValidation.Describe(request.Value, message.Message, validator) is { } error)
-            return BadRequest(error);
 
         try
         {

@@ -50,6 +50,8 @@ internal static class TranslationSql
             ArgumentException.ThrowIfNullOrWhiteSpace(messageNamespace, nameof(namespaces));
 
         var sql = new Sql(MessageSelect + " WHERE m.Locale = @0 AND m.State <> @1", locale, TranslationMessageState.Missing.ToString());
+        // An authored row has no default of its own, so without its override there is nothing to serve.
+        sql.Append("AND (m.State <> @0 OR o.MessageId IS NOT NULL)", TranslationMessageState.Authored.ToString());
         if (namespaces.Count > 0)
             sql.Append("AND m.Namespace IN (@namespaces)", new { namespaces });
         return sql.Append("ORDER BY m.Namespace, m.[Key]");

@@ -207,7 +207,7 @@ split it.
 ### Syncing a source
 
 Umbraco reads a source when someone presses **Sync now** in **Settings > App translations**, which also
-keeps the history of every sync. To sync as part of a deployment, use the endpoint below.
+keeps the history of each source's last 200 syncs. To sync as part of a deployment, use the endpoint below.
 
 ### Syncing on a schedule
 
