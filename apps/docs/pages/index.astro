@@ -3,7 +3,7 @@
 import PageLayout from "blume/components/layout/PageLayout.astro";
 import data from "blume:data";
 import { loadUmbracoPackages } from "@thebuilder/umbraco-docs";
-import { EcosystemSection, InstallCommand, LandingHero, LandingRoot } from "@thebuilder/umbraco-docs/astro";
+import { EcosystemSection, InstallCommand, LandingFooter, LandingHero, LandingRoot } from "@thebuilder/umbraco-docs/astro";
 import HeroParticles from "@thebuilder/umbraco-docs/components/HeroParticles";
 import CodeBlock from "blume/components/content/CodeBlock.astro";
 
@@ -17,9 +17,6 @@ const ecosystemPackages = await loadUmbracoPackages();
 
 const { config } = data;
 const installCommand = "dotnet add package TheBuilder.AppTranslations";
-const repoUrl = appTranslationsPackage.links.github;
-const nugetUrl = appTranslationsPackage.links.nuget;
-const marketplaceUrl = appTranslationsPackage.links.marketplace;
 // The sample site's real answer for Danish after one edit.
 const deliveryRequest =
   "GET /umbraco/delivery/api/v1/app-translations/overrides?locale=da-DK&namespace=website";
@@ -69,11 +66,11 @@ const features = [
       accent="edited without a deploy."
       description="Your application keeps its translation files. Umbraco reads them, editors change the messages that need changing, and your application lays those changes over its own text."
       compatibility={appTranslationsPackage.compatibility}
+      github={appTranslationsPackage.links.github}
     >
       <HeroParticles slot="background" logo="/logo-mark.svg" />
       <Fragment slot="actions">
         <a class="button button--primary" href="/quickstart">Get started</a>
-        <a class="button button--secondary" href={repoUrl} rel="noopener">View on GitHub</a>
       </Fragment>
       <InstallCommand slot="install" command={installCommand} />
       <div class="shell">
@@ -143,18 +140,5 @@ const features = [
     />
   </LandingRoot>
 
-  <footer class="home-footer" slot="footer">
-    <div class="shell home-footer__inner">
-      <div>
-        <strong>App Translations</strong>
-        <span>MIT licensed · built by <a href="https://github.com/thebuilder" rel="noopener">thebuilder</a></span>
-      </div>
-      <nav aria-label="Footer">
-        <a href="/overview">Docs</a>
-        <a href={repoUrl} rel="noopener">GitHub</a>
-        <a href={nugetUrl} rel="noopener">NuGet</a>
-        <a href={marketplaceUrl} rel="noopener">Marketplace</a>
-      </nav>
-    </div>
-  </footer>
+  <LandingFooter slot="footer" package={appTranslationsPackage} />
 </PageLayout>
