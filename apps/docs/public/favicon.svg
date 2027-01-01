@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- logo-mark.svg redrawn for 16px: no glow, no arrows, less margin and bolder letters. -->
+  <rect x="26" y="2" width="36" height="36" rx="9" fill="#d452a8"/>
+  <rect x="2" y="26" width="36" height="36" rx="9" fill="#5468e8"/>
+  <g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 54L20 34L29 54M14 48H26"/>
+    <path d="M37 13H55M46 9V13M52 14Q49 23 42 27M43 18Q47 25 55 28"/>
+  </g>
+</svg>

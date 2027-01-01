@@ -2,7 +2,7 @@
 title: License
 description: License and third-party notices for App Translations.
 seo:
-  image: /og/license.png
+  image: /og/v2/license.png
 ---
 
 App Translations is available under the MIT License.

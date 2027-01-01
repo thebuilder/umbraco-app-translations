@@ -2,7 +2,7 @@
 title: Troubleshooting
 description: The problems people run into first with App Translations, and what fixes them.
 seo:
-  image: /og/troubleshooting.png
+  image: /og/v2/troubleshooting.png
 ---
 
 ## The delivery endpoint returns `{}`

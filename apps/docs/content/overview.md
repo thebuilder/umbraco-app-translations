@@ -4,7 +4,7 @@ description: Let editors change the text in your application from the Umbraco ba
 sidebar:
   label: Overview
 seo:
-  image: /og/overview.png
+  image: /og/v2/overview.png
 ---
 
 App Translations lets editors change the text in your application from the Umbraco backoffice, without a code change or a deploy.

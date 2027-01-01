@@ -2,7 +2,7 @@
 title: Quickstart
 description: Install App Translations, read in your application's messages, and serve the first edit to your application.
 seo:
-  image: /og/quickstart.png
+  image: /og/v2/quickstart.png
 ---
 
 ## 1. Install the package
