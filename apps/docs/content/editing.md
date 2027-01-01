@@ -2,7 +2,7 @@
 title: Editing translations
 description: How editors find, change and review messages in the App Translations section, and who can open it.
 seo:
-  image: /og/editing.png
+  image: /og/v2/editing.png
 ---
 
 The **App Translations** section lists every message, one row per key. Choose the language you are editing and, if you like, a language to compare against. The ⇄ button between them swaps the two. The editor remembers the pair for the rest of the browser session.

@@ -2,7 +2,7 @@
 title: Operations
 description: Where App Translations keeps its data, how it behaves on several servers, its limits, and what upgrading and uninstalling do.
 seo:
-  image: /og/operations.png
+  image: /og/v2/operations.png
 ---
 
 ## Where the data lives
